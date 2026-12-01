@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 MacroMouse.settings.json
+build/
+dist/
+*.spec

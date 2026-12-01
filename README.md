@@ -43,7 +43,15 @@ Outros detalhes:
 
 </div>
 
-## 🚀 Instalação
+## ⬇️ Download (sem precisar de Python)
+
+Baixe o **`MacroMouse.exe`** na página de [**Releases**](https://github.com/sttavo/MacroMouse/releases/latest) e dê dois cliques. Não precisa instalar nada.
+
+> ⚠️ Por ser um `.exe` sem assinatura digital, o Windows SmartScreen pode exibir um aviso.
+> Clique em **Mais informações → Executar assim mesmo**. Alguns antivírus também podem acusar
+> falso positivo em executáveis gerados com PyInstaller; nesse caso use a versão em Python abaixo.
+
+## 🚀 Instalação (versão Python)
 
 1. Instale o [Python 3.8+](https://www.python.org/downloads/) (marque **"Add Python to PATH"** na instalação).
 2. Baixe o projeto:
@@ -102,6 +110,24 @@ As macros são salvas em JSON legível. Cada evento é `[tempo_em_segundos, tipo
 
 ### Compatibilidade com Macro Recorder (`.mrf`)
 É possível importar arquivos `.mrf` do aplicativo *Macro Recorder*. Por enquanto apenas os **movimentos do mouse** são importados; outros tipos de evento são ignorados (com aviso).
+
+## 📦 Gerar o .exe
+
+O executável é gerado com [PyInstaller](https://pyinstaller.org/). Basta rodar:
+
+```bat
+build.bat
+```
+
+O script instala as dependências de build (`requirements-dev.txt`) e gera **`dist\MacroMouse.exe`**,
+um arquivo único que abre sem janela de terminal. Ou, manualmente:
+
+```bash
+pip install -r requirements-dev.txt
+python -m PyInstaller --onefile --windowed --name MacroMouse MacroMouse.pyw
+```
+
+> No `.exe`, o arquivo de configurações (`MacroMouse.settings.json`) é salvo na mesma pasta do executável.
 
 ## 🛠️ Limitações conhecidas
 

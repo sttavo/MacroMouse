@@ -9,6 +9,7 @@ import json
 import os
 import queue
 import struct
+import sys
 import threading
 import time
 import tkinter as tk
@@ -25,7 +26,10 @@ except Exception:
         pass
 
 user32 = ctypes.windll.user32
-APP_DIR = os.path.dirname(os.path.abspath(__file__))
+if getattr(sys, "frozen", False):  # executando como .exe (PyInstaller)
+    APP_DIR = os.path.dirname(sys.executable)
+else:
+    APP_DIR = os.path.dirname(os.path.abspath(__file__))
 SETTINGS = os.path.join(APP_DIR, "MacroMouse.settings.json")
 
 BUTTONS = {"left": (0x01, 0x0002, 0x0004),     # vk, flag down, flag up
