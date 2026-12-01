@@ -26,6 +26,7 @@ except Exception:
         pass
 
 user32 = ctypes.windll.user32
+VERSION = "1.0.2"
 if getattr(sys, "frozen", False):  # executando como .exe (PyInstaller)
     APP_DIR = os.path.dirname(sys.executable)
 else:
@@ -145,7 +146,7 @@ class App:
         self.ui_queue = queue.Queue()
         self.current_file = None
 
-        root.title("Macro Mouse")
+        root.title(f"Macro Mouse v{VERSION}")
         root.resizable(False, False)
         root.attributes("-topmost", True)
         self._build_ui()
