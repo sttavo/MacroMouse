@@ -31,6 +31,7 @@ Outros detalhes:
 - 📌 A janela fica sempre por cima das outras.
 - 🧠 Lembra o último arquivo aberto e a quantidade de repetições.
 - 🖥️ Suporta múltiplos monitores e escala de tela (125%, 150%...).
+- 🟢 Mantém o status ativo no Teams/Slack: a reprodução gera entrada real de mouse e impede a tela de apagar.
 - 🪶 Um único arquivo, sem nenhuma biblioteca externa.
 
 ## 📸 Capturas de tela

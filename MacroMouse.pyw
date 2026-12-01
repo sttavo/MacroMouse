@@ -38,6 +38,47 @@ BUTTONS = {"left": (0x01, 0x0002, 0x0004),     # vk, flag down, flag up
 HOTKEYS = {0x78: "record", 0x79: "play", 0x7A: "pause", 0x7B: "stop"}  # F9..F12
 
 
+class MOUSEINPUT(ctypes.Structure):
+    _fields_ = [("dx", wintypes.LONG), ("dy", wintypes.LONG), ("mouseData", wintypes.DWORD),
+                ("dwFlags", wintypes.DWORD), ("time", wintypes.DWORD),
+                ("dwExtraInfo", ctypes.POINTER(ctypes.c_ulong))]
+
+
+class INPUT(ctypes.Structure):
+    class _U(ctypes.Union):
+        # KEYBDINPUT/HARDWAREINPUT nao sao usados; o padding garante o tamanho correto
+        _fields_ = [("mi", MOUSEINPUT), ("_pad", ctypes.c_byte * 32)]
+    _anonymous_ = ("u",)
+    _fields_ = [("type", wintypes.DWORD), ("u", _U)]
+
+
+MOUSEEVENTF_MOVE, MOUSEEVENTF_ABSOLUTE, MOUSEEVENTF_VIRTUALDESK = 0x0001, 0x8000, 0x4000
+ES_CONTINUOUS, ES_SYSTEM_REQUIRED, ES_DISPLAY_REQUIRED = 0x80000000, 0x1, 0x2
+
+
+def send_mouse(flags, dx=0, dy=0):
+    """Envia entrada real de mouse (SendInput): o Windows e o Teams contam como atividade."""
+    inp = INPUT(type=0)
+    inp.mi = MOUSEINPUT(dx, dy, 0, flags, 0, None)
+    user32.SendInput(1, ctypes.byref(inp), ctypes.sizeof(INPUT))
+
+
+def move_mouse(x, y):
+    # SetCursorPos sozinho NAO reseta o tempo ocioso do Windows (Teams fica "Ausente").
+    vx, vy = user32.GetSystemMetrics(76), user32.GetSystemMetrics(77)   # area virtual (multi-monitor)
+    vw, vh = user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)
+    nx = round((x - vx) * 65535 / max(vw - 1, 1))
+    ny = round((y - vy) * 65535 / max(vh - 1, 1))
+    send_mouse(MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK, nx, ny)
+    user32.SetCursorPos(x, y)  # corrige eventual arredondamento de 1px
+
+
+def keep_awake(on):
+    """Impede tela de apagar / PC de suspender enquanto a macro roda."""
+    flags = ES_CONTINUOUS | (ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED if on else 0)
+    ctypes.windll.kernel32.SetThreadExecutionState(flags)
+
+
 def cursor_pos():
     p = wintypes.POINT()
     user32.GetCursorPos(ctypes.byref(p))
@@ -267,6 +308,7 @@ class App:
         held = set()
         n = 0
         total = "∞" if reps == 0 else str(reps)
+        keep_awake(True)
         try:
             while (reps == 0 or n < reps) and not self.stop_flag.is_set():
                 n += 1
@@ -280,14 +322,15 @@ class App:
                         time.sleep(min(max(wait, 0.001), 0.02))
                     if self.stop_flag.is_set():
                         break
-                    user32.SetCursorPos(ev[2], ev[3])
+                    move_mouse(ev[2], ev[3])
                     if ev[1] in ("down", "up"):
                         _, fdown, fup = BUTTONS[ev[4]]
-                        user32.mouse_event(fdown if ev[1] == "down" else fup, 0, 0, 0, 0)
+                        send_mouse(fdown if ev[1] == "down" else fup)
                         (held.add if ev[1] == "down" else held.discard)(ev[4])
         finally:
             for b in held:  # nunca deixa botao "preso"
-                user32.mouse_event(BUTTONS[b][2], 0, 0, 0, 0)
+                send_mouse(BUTTONS[b][2])
+            keep_awake(False)
             self._post(self._finish_play, n, self.stop_flag.is_set())
 
     def _finish_play(self, n, stopped):
